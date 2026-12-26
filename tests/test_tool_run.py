@@ -9,9 +9,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_cooking import REMOTE_ROOT, TASK, kitchen  # noqa: F401 (kitchen is a fixture)
+from test_runs import REMOTE_ROOT, TASK, lab  # noqa: F401 (lab is a fixture)
 
-from materials_kitchen import cli, compute, tasks, tool_runs
+from alab import cli, compute, tasks, tool_runs
 
 TOOL_PATH = "/work/fixture/tools/vaspkit"
 RUN_DIR = f"{REMOTE_ROOT}/runs/{TASK}/tools/1-vaspkit"
@@ -57,9 +57,9 @@ class ToolCluster:
 
 
 @pytest.fixture
-def task_root(kitchen) -> Path:  # noqa: F811
+def task_root(lab) -> Path:  # noqa: F811
     os.environ["REMOTE_TOOL_VASPKIT"] = TOOL_PATH
-    return kitchen[0]
+    return lab[0]
 
 
 def run_tool(root: Path, cluster: ToolCluster | None = None, tool: str = "vaspkit") -> dict:
@@ -143,7 +143,7 @@ def test_inputs_from_outside_the_task_never_reach_the_cluster(task_root, tmp_pat
 
 
 def test_the_command_line_takes_input_lines_and_task_paths(task_root, capsys) -> None:
-    os.environ["MATERIALS_STORAGE_ROOT"] = str(task_root)
+    os.environ["ALAB_STORAGE_ROOT"] = str(task_root)
     poscar = (tasks.task_folder(task_root, TASK) / POSCAR).read_text()
     with patch.object(compute.subprocess, "run", side_effect=ToolCluster(poscar)):
         assert cli.main(["tool-run", TASK, "vaspkit", "--input", "303", POSCAR]) == 0

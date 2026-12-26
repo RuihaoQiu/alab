@@ -1,6 +1,6 @@
 ---
 name: vasp-relaxation
-description: Checklist for preparing and accepting a VASP structural relaxation - what to relax (ISIF), the optimizer, stopping criteria, Pulay stress and restarts, smearing, symmetry and spin, plus the acceptance criteria to write before running. Use when choosing relaxation settings or checking them before handing inputs to the owner.
+description: Checklist for preparing and accepting a VASP structural relaxation - what to relax (ISIF), the optimizer, stopping criteria, Pulay stress and restarts, smearing, symmetry and spin, plus the acceptance criteria to write before running. Use when choosing relaxation settings or checking them before handing inputs to the PI.
 ---
 
 # VASP relaxation checklist
@@ -29,14 +29,14 @@ For ISIF 3, 4 or 7 the cell changes, so read section 4 on Pulay stress.
 
 - `EDIFFG > 0` stops on the energy change between ionic steps. `EDIFFG < 0` stops when every force is below |EDIFFG| (eV/Å).
 - **The force criterion says nothing about the stress.** VASP's EDIFFG documentation describes the negative criterion in terms of forces only. With ISIF 3, 4 or 7, check the final stress in the OUTCAR yourself (section 7) and put a stress threshold in the acceptance criteria.
-- **When symmetry makes every force zero** (for example diamond Si, fcc metals, rocksalt), a negative EDIFFG is met before the first step, so a cell relaxation can stop with the cell unchanged and still report `reached required accuracy`. Use a positive (energy) EDIFFG for such cells, require more than one ionic step, and check that the stress actually fell. (Caught by the taster in task `si-lattice-pbe`, 2026-12-06: the fixed run moved the volume by 1.4 %.)
+- **When symmetry makes every force zero** (for example diamond Si, fcc metals, rocksalt), a negative EDIFFG is met before the first step, so a cell relaxation can stop with the cell unchanged and still report `reached required accuracy`. Use a positive (energy) EDIFFG for such cells, require more than one ionic step, and check that the stress actually fell. (Caught by the review in task `si-lattice-pbe`, 2026-12-06: the fixed run moved the volume by 1.4 %.)
 - Make EDIFF much tighter than the forces you need. Noisy forces stall the optimizer: around 1E-6 or tighter for forces of about 0.01 eV/Å, tighter again for shallow energy landscapes.
 
 ## 4. Basis and Pulay stress (cell relaxations)
 
 - At fixed ENCUT, the number of plane waves is set for the starting cell. As the volume changes, this causes an artificial stress (Pulay stress), usually making the cell too small.
 - For volume changes, the ISIF documentation recommends `ENCUT = 1.3 × max(ENMAX)` over the POTCARs, with `PREC = High`. A higher ENCUT reduces the Pulay stress further.
-- A restart resets the basis to the current cell. Restarting from CONTCAR with the same settings (a new attempt) therefore shows whether the volume still moves. Plan one restart, and compare the volumes. In MK the restart is `mk attempt new TASK --change ... --reason ... --use vasp/POSCAR=vasp/CONTCAR` after collecting the CONTCAR.
+- A restart resets the basis to the current cell. Restarting from CONTCAR with the same settings (a new attempt) therefore shows whether the volume still moves. Plan one restart, and compare the volumes. In ÄLab the restart is `alab attempt new TASK --change ... --reason ... --use vasp/POSCAR=vasp/CONTCAR` after collecting the CONTCAR.
 
 ## 5. Electronic occupation: ISMEAR and SIGMA
 
@@ -62,7 +62,7 @@ State numbers for each. Check them afterwards with the `vasp-outcar` skill:
 - For ISIF 3, 4 or 7: after a restart from CONTCAR, the volume changes by less than your threshold, for example 0.1–0.5 %.
 - For spin-polarized runs: the final magnetization is the state you intended.
 
-## 8. Before handing the inputs to the owner
+## 8. Before handing the inputs to the PI
 
 - [ ] INCAR, KPOINTS, POSCAR and POTCAR.spec agree on the species and their order.
 - [ ] MAGMOM has one value per atom (or uses `N*value` counts that add up to the number of atoms).
@@ -71,7 +71,7 @@ State numbers for each. Check them afterwards with the `vasp-outcar` skill:
 - [ ] Selective-dynamics flags, if any, survived every file conversion, and fix the atoms you meant.
 - [ ] Each setting has a row in `decisions.md`, with evidence or marked "unverified".
 - [ ] `plan.md` has acceptance criteria with numbers, and plans the restart if the cell can change.
-- [ ] Every file you wrote is recorded with `mk attempt record`.
+- [ ] Every file you wrote is recorded with `alab attempt record`.
 - [ ] `report.md` says what was checked and what was not.
 
 [VASP wiki: ISIF](https://www.vasp.at/wiki/index.php/ISIF) · [IBRION](https://www.vasp.at/wiki/index.php/IBRION) · [EDIFFG](https://www.vasp.at/wiki/index.php/EDIFFG) · [ISMEAR](https://www.vasp.at/wiki/index.php/ISMEAR) · [Pulay stress](https://www.vasp.at/wiki/index.php/Pulay_stress)

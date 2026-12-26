@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from materials_kitchen import config
+from alab import config
 
 
 @pytest.fixture
@@ -17,5 +17,5 @@ def isolated_settings(tmp_path: Path):
 @pytest.fixture
 def storage_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Point artifact storage at a temporary directory."""
-    monkeypatch.setenv("MATERIALS_STORAGE_ROOT", str(tmp_path))
+    monkeypatch.setenv("ALAB_STORAGE_ROOT", str(tmp_path))
     return tmp_path

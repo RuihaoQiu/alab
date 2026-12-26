@@ -4,14 +4,14 @@ import re
 
 import pytest
 
-from materials_kitchen.paths import PROJECT_ROOT
+from alab.paths import PROJECT_ROOT
 
 SKILLS = PROJECT_ROOT / ".agents" / "skills"
 RULES_SECTION = re.compile(r"^## Rules from experience\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 RULE = re.compile(r"^### (.+?)\n(.*?)(?=^### |\Z)", re.MULTILINE | re.DOTALL)
 FIELD = re.compile(r"^- \*\*(.+?):\*\* (.+)$", re.MULTILINE)
 FIELD_NAMES = ["Applies when", "Do", "Why", "Check", "Evidence", "Origin"]
-ORIGIN = re.compile(r"benchmark \(.+\)|owner's work|literature")
+ORIGIN = re.compile(r"benchmark \(.+\)|PI's work|literature")
 
 
 def playbook_rules() -> list[tuple[str, str, dict[str, str]]]:

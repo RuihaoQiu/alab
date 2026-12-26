@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from materials_kitchen import sources
-from materials_kitchen.sources.base import LISTING_LIMIT
-from materials_kitchen.sources.http import SAMPLE_LIMIT_BYTES
+from alab import sources
+from alab.sources.base import LISTING_LIMIT
+from alab.sources.http import SAMPLE_LIMIT_BYTES
 
 UPLOADS = sources.get("uploads")
 
@@ -15,7 +15,7 @@ UPLOADS = sources.get("uploads")
 @pytest.fixture
 def upload_dir(isolated_settings: Path, tmp_path_factory) -> Path:
     directory = tmp_path_factory.mktemp("uploads")
-    os.environ["MATERIALS_UPLOAD_DIR"] = str(directory)
+    os.environ["ALAB_UPLOAD_DIR"] = str(directory)
     return directory
 
 

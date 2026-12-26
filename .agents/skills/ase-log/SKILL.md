@@ -1,13 +1,13 @@
 ---
 name: ase-log
-description: Read the logs of ASE relaxations and molecular dynamics driven by a machine-learning potential (MACE, CHGNet, SevenNet) - the optimizer log, the MDLogger log and the job's stderr - with grep and awk, and write run scripts that print what the logs cannot show. Use when tasting an MLIP run, or before writing its script.
+description: Read the logs of ASE relaxations and molecular dynamics driven by a machine-learning potential (MACE, CHGNet, SevenNet) - the optimizer log, the MDLogger log and the job's stderr - with grep and awk, and write run scripts that print what the logs cannot show. Use when checking an MLIP run, or before writing its script.
 ---
 
 # Reading ASE optimizer and MD logs
 
-An MLIP run in MK is a Python script you write, using ASE with the model as its calculator. ASE writes two kinds of log: the optimizer's (`BFGS(..., logfile=...)`) and the MD logger's (`MDLogger`). They show progress but not the verdict, so your script must print the rest (see the last section).
+An MLIP run in ÄLab is a Python script you write, using ASE with the model as its calculator. ASE writes two kinds of log: the optimizer's (`BFGS(..., logfile=...)`) and the MD logger's (`MDLogger`). They show progress but not the verdict, so your script must print the rest (see the last section).
 
-These commands are for a Linux shell, as on the cluster. Run the `grep`, `tail`, `head` and `wc` ones through `mk remote-read TASK -- ...` (paths from the run folder), which records each read in the ledger; the `awk` ones need a collected copy or a shell on the cluster. Replace `relax.log` and `md.log` with the names your script used.
+These commands are for a Linux shell, as on the cluster. Run the `grep`, `tail`, `head` and `wc` ones through `alab remote-read TASK -- ...` (paths from the run folder), which records each read in the ledger; the `awk` ones need a collected copy or a shell on the cluster. Replace `relax.log` and `md.log` with the names your script used.
 
 ## Optimizer log
 
@@ -52,7 +52,7 @@ The logs cannot tell you which model, which versions, or whether the run converg
 
 ## Judging and recording
 
-These lines are evidence. Whether the run converged and the result holds is your decision as the chef. For each conclusion, write in the task's `decisions.md` the host and path of the log, the exact command you ran and the lines you relied on. Then recook with `mk attempt new --change ... --reason ...` if needed.
+These lines are evidence. Whether the run converged and the result holds is your decision. For each conclusion, write in the task's `decisions.md` the host and path of the log, the exact command you ran and the lines you relied on. Then rerun with `alab attempt new --change ... --reason ...` if needed.
 
 ## Rules from experience
 
@@ -65,6 +65,6 @@ Each rule was learned from a finished task. The fields are explained in `docs/PL
 - **Why:** the filter multiplies the atomic forces by the cell's deformation and divides the cell's term by the number of atoms (its default factor). So the optimizer can stop at fmax F while an atom still feels more than F, and it bounds the stress only to about F divided by the volume per atom.
 - **Check:** the results give the largest atomic force and stress component of every structure, taken from the atoms, and each is within the plan's limits.
 - **Evidence:** `tial-mace-screen` (ASE 3.30.0, MACE-MP-0b3 medium, 1013 Ti–Al cells, filter fmax 0.01 eV/Å). The optimizer reported convergence for all 75 structures that missed the plan's limits: 68 had atomic forces of 0.0100 to 0.0128 eV/Å against a limit of 0.01, and 7 had only a stress of 6.0e-4 to 6.2e-4 eV/Å³ against 6e-4. Continuing at fmax 0.003 brought all 75 within both limits in at most 28 steps, and moved the energies by under 0.05 meV/atom.
-- **Origin:** owner's work
+- **Origin:** PI's work
 
 [ASE: Structure optimization](https://wiki.fysik.dtu.dk/ase/ase/optimize.html) · [Filters](https://wiki.fysik.dtu.dk/ase/ase/filters.html) · [Molecular dynamics](https://wiki.fysik.dtu.dk/ase/ase/md.html)
